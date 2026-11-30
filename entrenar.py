@@ -1,12 +1,17 @@
 """
-entrenar.py — entrena un modelo de modelos.CONFIGS sobre CIFAR-100, con KD opcional.
+entrenar.py — entrena un modelo sobre CIFAR-100, con KD opcional.
+
+El modelo puede ser un nombre de modelos.CONFIGS o la ruta a un .json con una cfg de
+`modelos.construir` (ver configs/).
 
 Uso:
     uv run python entrenar.py resnet56 --epocas 200                       # baseline
     uv run python entrenar.py resnet20 --epocas 200 --teacher baseline_resnet56.pth  # con KD
+    uv run python entrenar.py configs/mi_modelo.json --epocas 200 --nombre mi_modelo
 
 Guarda en salidas/ (o en --salidas): <nombre>.pth (state_dict + cfg), <nombre>.onnx (entrada
-[1,3,32,32]) y <nombre>.log.json con la historia de val.
+[1,3,32,32]) y <nombre>.log.json con la historia de val. El checkpoint guardado es el de la
+MEJOR época según la accuracy de val (nunca test), evaluada cada --eval-cada épocas.
 
 Receta: SGD (momentum 0.9, nesterov), lr 0.1 con cosine, weight decay 5e-4,
 batch 128, crop+flip, AMP. Con --teacher: pérdida de Hinton,
@@ -26,6 +31,16 @@ import torch.nn.functional as F
 from datos import augment, batches, cargar_splits, normalizar
 from modelos import CONFIGS, construir, exportar_onnx
 
+
+def resolver_cfg(modelo: str) -> dict:
+    """Nombre de CONFIGS o ruta a un .json con la cfg."""
+    if modelo in CONFIGS:
+        return CONFIGS[modelo]
+    ruta = Path(modelo)
+    if ruta.suffix == ".json" and ruta.exists():
+        return json.loads(ruta.read_text())
+    raise SystemExit(f"modelo desconocido: {modelo} (opciones: {sorted(CONFIGS)} o un .json)")
+
 SALIDAS = Path(__file__).resolve().parent / "salidas"  # default de --salidas
 
 
@@ -41,7 +56,7 @@ def evaluar(modelo, x, y, bs=1000):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("modelo", choices=sorted(CONFIGS))
+    ap.add_argument("modelo", help=f"uno de {sorted(CONFIGS)} o ruta a un .json con la cfg")
     ap.add_argument("--epocas", type=int, default=200)
     ap.add_argument("--lr", type=float, default=0.1)
     ap.add_argument("--wd", type=float, default=5e-4)
@@ -52,18 +67,20 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--nombre", default=None, help="nombre de salida (default: el del modelo)")
     ap.add_argument("--salidas", type=Path, default=SALIDAS, help="carpeta de salida")
+    ap.add_argument("--eval-cada", type=int, default=1, help="evaluar val cada N épocas (default: 1)")
     args = ap.parse_args()
 
     torch.manual_seed(args.seed)
     dev = "cuda" if torch.cuda.is_available() else "cpu"
     args.salidas.mkdir(parents=True, exist_ok=True)
-    nombre = args.nombre or args.modelo
+    cfg = resolver_cfg(args.modelo)
+    nombre = args.nombre or Path(args.modelo).stem
 
     d = cargar_splits()
     xtr, ytr = normalizar(d["train"][0].to(dev)), d["train"][1].to(dev)
     xva, yva = normalizar(d["val"][0].to(dev)), d["val"][1].to(dev)
 
-    modelo = construir(args.modelo).to(dev).to(memory_format=torch.channels_last)
+    modelo = construir(cfg).to(dev).to(memory_format=torch.channels_last)
     n_params = sum(p.numel() for p in modelo.parameters())
     print(f"[{nombre}] parámetros: {n_params:,}")
 
@@ -83,7 +100,7 @@ def main():
                                                 div_factor=10, final_div_factor=1000)
     scaler = torch.amp.GradScaler(enabled=dev == "cuda")
 
-    hist, mejor, t0 = [], 0.0, time.time()
+    hist, mejor, mejor_ep, mejor_estado, t0 = [], -1.0, 0, None, time.time()
     for ep in range(1, args.epocas + 1):
         modelo.train()
         for xb, yb in batches(xtr, ytr, args.bs, shuffle=True):
@@ -102,20 +119,26 @@ def main():
             scaler.step(opt)
             scaler.update()
             sched.step()
-        if ep % 5 == 0 or ep == args.epocas:
+        if ep % args.eval_cada == 0 or ep == args.epocas:
             acc = evaluar(modelo, xva, yva)
-            mejor = max(mejor, acc)
+            if acc > mejor:
+                mejor, mejor_ep = acc, ep
+                mejor_estado = {k: v.detach().clone() for k, v in modelo.state_dict().items()}
             hist.append({"epoca": ep, "val": acc, "seg": round(time.time() - t0)})
-            print(f"[{nombre}] ep {ep:3d}  val {acc:.4f}  ({time.time() - t0:.0f}s)", flush=True)
+            print(f"[{nombre}] ep {ep:3d}  val {acc:.4f}  (mejor {mejor:.4f} @ {mejor_ep})  "
+                  f"({time.time() - t0:.0f}s)", flush=True)
 
+    val_final = hist[-1]["val"]
+    modelo.load_state_dict(mejor_estado)  # checkpoint de la mejor época por val
     modelo = modelo.float().to(memory_format=torch.contiguous_format)
-    cfg = CONFIGS[args.modelo]
     torch.save({"cfg": cfg, "state_dict": modelo.state_dict()}, args.salidas / f"{nombre}.pth")
     exportar_onnx(modelo, args.salidas / f"{nombre}.onnx")
     (args.salidas / f"{nombre}.log.json").write_text(json.dumps(
-        {"modelo": args.modelo, "args": {k: str(v) for k, v in vars(args).items()},
-         "parametros": n_params, "val_final": hist[-1]["val"], "historia": hist}, indent=2))
-    print(f"[{nombre}] listo: val final {hist[-1]['val']:.4f}, {time.time() - t0:.0f}s")
+        {"modelo": args.modelo, "cfg": cfg, "args": {k: str(v) for k, v in vars(args).items()},
+         "parametros": n_params, "val_mejor": mejor, "epoca_mejor": mejor_ep,
+         "val_final": val_final, "historia": hist}, indent=2))
+    print(f"[{nombre}] listo: val mejor {mejor:.4f} (ép. {mejor_ep}), val final {val_final:.4f}, "
+          f"{time.time() - t0:.0f}s")
 
 
 if __name__ == "__main__":

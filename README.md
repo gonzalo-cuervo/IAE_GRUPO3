@@ -138,8 +138,18 @@ uv run python evaluar.py salidas/<nombre>.onnx --json salidas/<nombre>.eval.json
 
 ## Entregables
 
-- `bronce.onnx` y `plata.onnx`: `plata_dws_kd_a09_t4_e200` (65.43 % int8, cumple Bronce y Plata).
-  _Falta copiarlo a la raíz._
-- `oro.onnx`: `oro_dws_kd_a05_t2_e200` (53.46 % int8). _Falta copiarlo a la raíz._
-- Modelo que compite: `plata_dws_kd_a09_t4_e200`, score 0.0767.
+Los tres `.onnx` de la raíz son copias exactas de corridas en `salidas/` (mismo checksum). Un
+mismo modelo cubre Bronce y Plata.
+
+| Archivo | Corrida (`salidas/`) | Cfg y entrenamiento | Test int8 | Pesos | MACs | Pico | Niveles | Score |
+|---------|----------------------|---------------------|----------:|------:|-----:|-----:|---------|------:|
+| `bronce.onnx`, `plata.onnx` | `plata_dws_kd_a09_t4_e200` | `configs/plata_dws.json`, 200 épocas, KD α 0.9 T 4, seed 0 | 65.43 % | 114.7 KB | 4.10 M | 24.0 KB | Bronce, Plata | 0.0767 |
+| `oro.onnx` | `oro_dws_kd_a05_t2_e200` | `configs/oro_dws.json`, 200 épocas, KD α 0.5 T 2, seed 0 | 53.46 % | 47.8 KB | 0.94 M | 12.0 KB | Oro | 0.0289 |
+
+- **Modelo que compite:** `plata_dws_kd_a09_t4_e200` (`bronce.onnx`), score 0.0767. Es el de menor
+  score entre los que cumplen la fila completa de Bronce.
+- Los resultados oficiales de cada uno están en `salidas/<corrida>.eval.json`, el checkpoint en
+  `salidas/<corrida>.pth` y los comandos para reentrenarlos en la sección anterior.
+- Márgenes: el pico de `plata.onnx` está justo en el límite de Plata (24 KB) y `oro.onnx` supera
+  el 52 % por 1.5 puntos.
 - Gráfico de Pareto: _pendiente_.

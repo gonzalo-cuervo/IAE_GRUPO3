@@ -22,8 +22,10 @@ vale 1.
 
 ## Punto de partida: baseline ResNet-56
 
-_Resultado de `evaluar.py` (CPU) sobre `baseline_resnet56.onnx`: ver la tabla de resultados más
-abajo._
+Lo corrimos con `evaluar.py` (CPU) y reproduce los valores del enunciado: 859 492 parámetros,
+949.0 KB de `.espdl`, 125.75 M MACs, pico de 48 KB (en el primer stage a 32×32, donde un bloque
+residual mantiene vivos entrada, intermedio y salida de 32×32×16), 72.06 % float y 71.83 % int8.
+No cumple ningún nivel: le sobran ~6× pesos, ~4× MACs y 1.5× pico respecto de Bronce.
 
 ## Resultados
 
@@ -32,13 +34,45 @@ validación (5 000 imágenes), la única que usamos para elegir modelos. "Test i
 
 | ID | Modelo / técnica | Params | Val float | Test float | Test int8 | Pesos | MACs | Pico | Niveles | Score |
 |----|------------------|-------:|----------:|-----------:|----------:|------:|-----:|-----:|---------|------:|
-| 0 | Baseline ResNet-56 (valores del enunciado, a confirmar con nuestra corrida) | 859 492 | — | 72.06 % | 71.83 % | 949.0 KB | 125.75 M | 48.0 KB | ninguno | 1.0000 |
+| 0 | Baseline ResNet-56 | 859 492 | — | 72.06 % | 71.83 % | 949.0 KB | 125.75 M | 48.0 KB | ninguno | 1.0000 |
+| 1 | `bronce_dws_e200`: stem 32×32 + 8 DWS, sin KD | 109 476 | 66.60 % | 65.81 % | 64.56 % | 132.4 KB | 4.34 M | 24.0 KB | Bronce | 0.0870 |
+| 2 | `bronce_ir_e200`: stem 32×32 + inverted residuals, sin KD | 113 684 | 65.46 % | 64.95 % | 63.58 % | 141.2 KB | 4.36 M | 24.0 KB | Bronce | 0.0917 |
+| 3 | `bronce_dws_kd_a09_t4_e200`: id. 1 + KD (α 0.9, T 4) | 109 476 | 68.42 % | 67.16 % | 65.01 % | 132.4 KB | 4.34 M | 24.0 KB | Bronce | 0.0870 |
+| 4 | `plata_dws_e200`: DWS más angosto (160 canales al final), sin KD | 91 556 | 65.84 % | 64.65 % | 62.83 % | 114.7 KB | 4.10 M | 24.0 KB | Plata | 0.0767 |
+| 5 | **`plata_dws_kd_a09_t4_e200`**: id. 4 + KD (α 0.9, T 4) | 91 556 | 67.78 % | 67.24 % | **65.43 %** | 114.7 KB | 4.10 M | 24.0 KB | **Bronce, Plata** | **0.0767** |
+| 6 | `oro_dws_e200`: stem stride 2 + 4 DWS, sin KD | 34 516 | 53.12 % | 53.46 % | 52.46 % | 47.8 KB | 0.94 M | 12.0 KB | Oro | 0.0289 |
+| 7 | **`oro_dws_kd_a05_t2_e200`**: id. 6 + KD suave (α 0.5, T 2) | 34 516 | 54.60 % | 54.52 % | **53.46 %** | 47.8 KB | 0.94 M | 12.0 KB | **Oro** | 0.0289 |
+
+Todas las corridas: 200 épocas, seed 0, SGD nesterov + OneCycle coseno, wd 5e-4, bs 128,
+crop+flip, checkpoint de la mejor época por val. "Params" es lo que cuenta `evaluar.py` tras
+simplificar (BN plegada en la conv). El score sólo vale para la competencia si se cumple la fila
+completa de Bronce (ids 1, 2, 3 y 5).
 
 _Gráfico accuracy int8 vs score (frontera de Pareto): pendiente._
 
 ## Camino recorrido
 
-_Pendiente: qué técnicas probamos, en qué orden, qué funcionó, qué no y por qué._
+_Borrador; se completa a medida que avanzamos._
+
+1. **Medir el baseline y ver dónde está el problema.** El pico y la mayoría de los MACs están en el
+   primer stage a 32×32. Los pesos (949 KB) son el límite más lejano.
+2. **Diseño de arquitectura (NAS manual) con convoluciones separables.** En vez de podar la
+   ResNet-56, diseñamos redes chicas con `modelos.construir` y medimos pesos, MACs y pico **antes
+   de entrenar**: exportamos cada cfg sin entrenar y la pasamos por `evaluar.py` (el tamaño del
+   `.espdl` no depende del valor de los pesos). Ideas clave:
+   - stem de 16 canales a 32×32 y bajar enseguida a 16×16 (a 32×32 no entran más de ~16 canales
+     con 32 KB de pico);
+   - bloques depthwise separable (MobileNetV1) sin atajo: el pico queda en ~2 tensores;
+   - canales anchos sólo a 8×8 y 4×4, donde los tensores son chicos;
+   - sin `head` 1×1. El `.espdl` agrega ~1.5 KB por capa además de 1 B por peso.
+   - Para Oro, stem con stride 2 (todo a 16×16 o menos).
+3. **Familias.** DWS le ganó a inverted residual (MobileNetV2) con parámetros parecidos: 64.56 %
+   vs 63.58 % int8, y la IR pesa más en el `.espdl` (más capas).
+4. **Knowledge distillation** desde el baseline. Mejoró a todos los modelos: +0.5 a +2.6 puntos
+   int8. Para el modelo de Oro usamos KD suave (α 0.5, T 2) por el *capacity gap* y también ayudó
+   (+1.0). Gracias a KD, el modelo de Plata pasa también la accuracy de Bronce y compite.
+5. **Cuantización.** Con PTQ (la de `evaluar.py`) perdemos 1–2 puntos de float a int8.
+   Pendiente: QAT para recuperar parte.
 
 ## Cómo reproducir
 
@@ -50,7 +84,10 @@ uv sync    # Python 3.10–3.11, dependencias fijadas en uv.lock (incluye esp-pp
 
 ### Entrenamiento (Google Colab con GPU)
 
-Entrenamos en Colab porque `entrenar.py` usa CUDA + AMP:
+Entrenamos en Colab porque `entrenar.py` usa CUDA + AMP. El notebook
+[`TP_colab.ipynb`](TP_colab.ipynb) hace todo el flujo: setup, chequeo del baseline, chequeo
+estático de las cfgs, entrenamiento, evaluación oficial y tabla de experimentos. Las salidas van a
+Google Drive (`MyDrive/IAE_GRUPO3/salidas/`). A mano:
 
 ```bash
 !pip install uv
@@ -62,6 +99,21 @@ Entrenamos en Colab porque `entrenar.py` usa CUDA + AMP:
 ```
 
 Las salidas (`.pth`, `.onnx` y `.log.json`) quedan en `salidas/`, que está versionada en git.
+
+Comandos exactos de los modelos entregados (en Colab, GPU):
+
+```bash
+# Bronce + Plata (y competencia)
+uv run python entrenar.py configs/plata_dws.json --epocas 200 --seed 0 --teacher baseline_resnet56.pth --alpha 0.9 --T 4 --nombre plata_dws_kd_a09_t4_e200
+# Oro
+uv run python entrenar.py configs/oro_dws.json --epocas 200 --seed 0 --teacher baseline_resnet56.pth --alpha 0.5 --T 2 --nombre oro_dws_kd_a05_t2_e200
+```
+
+En una GPU de Colab, 200 épocas tardan ~13 min sin KD y ~24 min con KD.
+
+Para explorar cfgs localmente (sin GPU ni onnxsim):
+`uv run python barrer_cfgs.py configs/*.json` estima pesos, MACs y pico con las mismas funciones
+de `evaluar.py`. Es sólo una guía; los números válidos son los de `evaluar.py`.
 
 ### Evaluación (oficial, en CPU, en Colab)
 
@@ -79,10 +131,15 @@ uv run python evaluar.py salidas/<nombre>.onnx --json salidas/<nombre>.eval.json
 - `entrenar.py` evalúa en val cada `--eval-cada` épocas (por defecto 1) y guarda y exporta el
   checkpoint de la **mejor época según val**, no el de la última. El log registra `val_mejor`,
   `epoca_mejor` y `val_final`. El test nunca se usa para elegir.
-- `salidas/` dejó de estar en `.gitignore` para versionar los resultados.
+- `salidas/` dejó de estar en `.gitignore` para versionar los resultados (salvo los `.espdl` y
+  los `.json` auxiliares que genera esp-ppq, que `evaluar.py` regenera).
+- Agregamos `barrer_cfgs.py` (exploración local de cfgs) y `TP_colab.ipynb` (flujo en Colab).
 - `datos.py`, `evaluar.py` y `reglas.json` **no se modificaron**.
 
 ## Entregables
 
-- `bronce.onnx`, `plata.onnx`, `oro.onnx`: _pendientes_.
-- Modelo que compite: _pendiente_.
+- `bronce.onnx` y `plata.onnx`: `plata_dws_kd_a09_t4_e200` (65.43 % int8, cumple Bronce y Plata).
+  _Falta copiarlo a la raíz._
+- `oro.onnx`: `oro_dws_kd_a05_t2_e200` (53.46 % int8). _Falta copiarlo a la raíz._
+- Modelo que compite: `plata_dws_kd_a09_t4_e200`, score 0.0767.
+- Gráfico de Pareto: _pendiente_.

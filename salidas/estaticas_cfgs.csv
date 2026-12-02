@@ -1,0 +1,9 @@
+cfg,params,pesos_KB,MACs_M,pico_KB,pico_en,niveles_posibles,score_si_compite
+bronce_dws,108420,132.5,4.34,24.0,Conv /features/features.3/f/f.0/f.0.0/Conv,Bronce,0.087
+bronce_dws_grande,124372,151.2,6.06,24.0,Conv /features/features.3/f/f.0/f.0.0/Conv,Bronce,0.1037
+bronce_ir,112764,139.9,4.36,24.0,Conv /features/features.3/f/f.0/f.0.0/Conv,Bronce,0.091
+ejemplo_dws,16412,34.5,1.79,32.0,Conv /features/features.2/f/f.0/f.0.0/Conv,Bronce,0.0253
+oro_dws,34324,47.8,0.94,12.0,Conv /features/features.1/f/f.1/f.1.0/Conv,"Bronce, Plata, Oro",0.0289
+oro_dws_grande,47540,63.8,1.16,12.0,Conv /features/features.1/f/f.1/f.1.0/Conv,"Bronce, Plata, Oro",0.0383
+plata_dws,90564,114.7,4.1,24.0,Conv /features/features.3/f/f.0/f.0.0/Conv,"Bronce, Plata",0.0767
+plata_dws_chico,50708,66.8,2.32,20.0,Conv /features/features.1/f/f.0/f.0.0/Conv,"Bronce, Plata",0.0444

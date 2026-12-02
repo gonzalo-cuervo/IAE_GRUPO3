@@ -4,3 +4,9 @@ datasets/
 ENUNCIADO.html
 __pycache__/
 baseline_resnet56.json
+# archivos auxiliares de esp-ppq junto a cada .onnx evaluado (los regenera evaluar.py)
+salidas/*.json
+!salidas/*.eval.json
+!salidas/*.log.json
+salidas/prueba*
+.DS_Store

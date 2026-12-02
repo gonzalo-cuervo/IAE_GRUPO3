@@ -1,0 +1,16 @@
+{
+  "modelo": "oro_dws_kd_a05_t2_e200.onnx",
+  "parametros": 34516,
+  "macs": 941056,
+  "pico_activaciones_bytes": 12288,
+  "pico_en": "Conv /features/features.1/f/f.1/f.1.0/Conv",
+  "pesos_bytes": 48944,
+  "acc_int8": 0.5346,
+  "acc_float": 0.5452,
+  "niveles": [
+    "Oro"
+  ],
+  "nivel": "Oro",
+  "compite": false,
+  "score": 0.028924839042425154
+}

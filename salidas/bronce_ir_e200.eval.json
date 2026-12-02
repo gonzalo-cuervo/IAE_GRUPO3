@@ -1,0 +1,16 @@
+{
+  "modelo": "bronce_ir_e200.onnx",
+  "parametros": 113684,
+  "macs": 4355392,
+  "pico_activaciones_bytes": 24576,
+  "pico_en": "Conv /features/features.3/f/f.0/f.0.0/Conv",
+  "pesos_bytes": 144560,
+  "acc_int8": 0.6358,
+  "acc_float": 0.6495,
+  "niveles": [
+    "Bronce"
+  ],
+  "nivel": "Bronce",
+  "compite": true,
+  "score": 0.09169767174260625
+}

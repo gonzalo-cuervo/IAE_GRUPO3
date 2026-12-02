@@ -1,0 +1,9 @@
+ID,cfg,épocas,KD,params,val_float,ép_mejor,test_float,test_int8,pesos_KB,MACs_M,pico_KB,nivel,score
+bronce_dws_e200,bronce_dws,200,no,110916,66.6,191,65.81,64.56,132.4,4.34,24.0,Bronce,0.087
+bronce_dws_kd_a09_t4_e200,bronce_dws,200,a=0.9 T=4.0,110916,68.42,189,67.16,65.01,132.4,4.34,24.0,Bronce,0.087
+bronce_ir_e200,bronce_ir,200,no,115532,65.46,196,64.95,63.58,141.2,4.36,24.0,Bronce,0.0917
+oro_dws_e200,oro_dws,200,no,35028,53.12,196,53.46,52.46,47.8,0.94,12.0,Oro,0.0289
+oro_dws_kd_a05_t2_e200,oro_dws,200,a=0.5 T=2.0,35028,54.6,198,54.52,53.46,47.8,0.94,12.0,Oro,0.0289
+plata_dws_e200,plata_dws,200,no,92900,65.84,193,64.65,62.83,114.7,4.1,24.0,Plata,0.0767
+plata_dws_kd_a09_t4_e200,plata_dws,200,a=0.9 T=4.0,92900,67.78,198,67.24,65.43,114.7,4.1,24.0,Plata,0.0767
+prueba_1ep,bronce_dws,1,no,110916,13.1,1,,,,,,,

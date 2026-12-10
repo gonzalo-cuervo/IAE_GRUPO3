@@ -10,3 +10,4 @@ salidas/*.json
 !salidas/*.log.json
 salidas/prueba*
 .DS_Store
+graphify-out

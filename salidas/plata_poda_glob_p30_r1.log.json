@@ -1,0 +1,338 @@
+{
+  "modelo": "plata_dws_kd_a09_t4_e200_p11",
+  "cfg": {
+    "stem": [
+      16,
+      1
+    ],
+    "stages": [
+      [
+        "dws",
+        32,
+        1,
+        2,
+        1
+      ],
+      [
+        "dws",
+        44,
+        2,
+        1,
+        1
+      ],
+      [
+        "dws",
+        88,
+        1,
+        2,
+        1
+      ],
+      [
+        "dws",
+        92,
+        1,
+        1,
+        1
+      ],
+      [
+        "dws",
+        88,
+        1,
+        1,
+        1
+      ],
+      [
+        "dws",
+        108,
+        1,
+        2,
+        1
+      ],
+      [
+        "dws",
+        160,
+        1,
+        1,
+        1
+      ]
+    ],
+    "head": null
+  },
+  "args": {
+    "checkpoint": "/content/drive/MyDrive/IAE_GRUPO3/salidas/plata_dws_kd_a09_t4_e200.pth",
+    "ratio": "0.3",
+    "rondas": "3",
+    "epocas": "40",
+    "lr": "0.02",
+    "wd": "0.0005",
+    "bs": "128",
+    "criterio": "taylor",
+    "modo": "global",
+    "multiplo": "4",
+    "min_canales": "8",
+    "podar_stem": "False",
+    "batches_taylor": "16",
+    "sin_recalibrar_bn": "False",
+    "teacher": "baseline_resnet56.pth",
+    "alpha": "0.9",
+    "T": "4.0",
+    "seed": "0",
+    "nombre": "plata_poda_glob_p30",
+    "salidas": "/content/drive/MyDrive/IAE_GRUPO3/salidas",
+    "guardar_cfg": "None",
+    "eval_cada": "1"
+  },
+  "parametros": 74212,
+  "val_mejor": 0.664,
+  "epoca_mejor": 36,
+  "val_final": 0.663,
+  "poda": {
+    "origen": "/content/drive/MyDrive/IAE_GRUPO3/salidas/plata_dws_kd_a09_t4_e200.pth",
+    "val_origen": 0.6778,
+    "ronda": 1,
+    "rondas": 3,
+    "ratio_objetivo": 0.3,
+    "ratio_acumulado": 0.1121,
+    "criterio": "taylor",
+    "modo": "global",
+    "multiplo": 4,
+    "canales_origen": [
+      16,
+      32,
+      48,
+      48,
+      96,
+      96,
+      96,
+      160,
+      160
+    ],
+    "canales_podados": [
+      16,
+      32,
+      44,
+      44,
+      88,
+      92,
+      88,
+      108,
+      160
+    ],
+    "params_origen": 92900,
+    "val_antes_ronda": 0.6778,
+    "val_cruda_sin_bn": 0.4044,
+    "val_post_recal_bn": 0.5438,
+    "estimacion_estatica": {
+      "pesos_kb_aprox": 97.1,
+      "macs_m": 3.527,
+      "pico_kb_aprox": 22.6,
+      "score_aprox": 0.0652,
+      "niveles_sin_acc": [
+        "Bronce",
+        "Plata"
+      ]
+    }
+  },
+  "historia": [
+    {
+      "epoca": 1,
+      "val": 0.5904,
+      "seg": 14
+    },
+    {
+      "epoca": 2,
+      "val": 0.5808,
+      "seg": 21
+    },
+    {
+      "epoca": 3,
+      "val": 0.5828,
+      "seg": 28
+    },
+    {
+      "epoca": 4,
+      "val": 0.5716,
+      "seg": 36
+    },
+    {
+      "epoca": 5,
+      "val": 0.5866,
+      "seg": 43
+    },
+    {
+      "epoca": 6,
+      "val": 0.5628,
+      "seg": 50
+    },
+    {
+      "epoca": 7,
+      "val": 0.5768,
+      "seg": 57
+    },
+    {
+      "epoca": 8,
+      "val": 0.5756,
+      "seg": 65
+    },
+    {
+      "epoca": 9,
+      "val": 0.575,
+      "seg": 72
+    },
+    {
+      "epoca": 10,
+      "val": 0.6016,
+      "seg": 79
+    },
+    {
+      "epoca": 11,
+      "val": 0.5928,
+      "seg": 87
+    },
+    {
+      "epoca": 12,
+      "val": 0.5916,
+      "seg": 94
+    },
+    {
+      "epoca": 13,
+      "val": 0.6002,
+      "seg": 101
+    },
+    {
+      "epoca": 14,
+      "val": 0.5932,
+      "seg": 108
+    },
+    {
+      "epoca": 15,
+      "val": 0.5776,
+      "seg": 116
+    },
+    {
+      "epoca": 16,
+      "val": 0.6098,
+      "seg": 123
+    },
+    {
+      "epoca": 17,
+      "val": 0.596,
+      "seg": 130
+    },
+    {
+      "epoca": 18,
+      "val": 0.606,
+      "seg": 137
+    },
+    {
+      "epoca": 19,
+      "val": 0.6038,
+      "seg": 145
+    },
+    {
+      "epoca": 20,
+      "val": 0.63,
+      "seg": 152
+    },
+    {
+      "epoca": 21,
+      "val": 0.6116,
+      "seg": 159
+    },
+    {
+      "epoca": 22,
+      "val": 0.622,
+      "seg": 166
+    },
+    {
+      "epoca": 23,
+      "val": 0.622,
+      "seg": 174
+    },
+    {
+      "epoca": 24,
+      "val": 0.6248,
+      "seg": 181
+    },
+    {
+      "epoca": 25,
+      "val": 0.6162,
+      "seg": 188
+    },
+    {
+      "epoca": 26,
+      "val": 0.626,
+      "seg": 195
+    },
+    {
+      "epoca": 27,
+      "val": 0.6308,
+      "seg": 203
+    },
+    {
+      "epoca": 28,
+      "val": 0.6282,
+      "seg": 210
+    },
+    {
+      "epoca": 29,
+      "val": 0.6418,
+      "seg": 218
+    },
+    {
+      "epoca": 30,
+      "val": 0.648,
+      "seg": 225
+    },
+    {
+      "epoca": 31,
+      "val": 0.6502,
+      "seg": 232
+    },
+    {
+      "epoca": 32,
+      "val": 0.6512,
+      "seg": 239
+    },
+    {
+      "epoca": 33,
+      "val": 0.6536,
+      "seg": 247
+    },
+    {
+      "epoca": 34,
+      "val": 0.6554,
+      "seg": 254
+    },
+    {
+      "epoca": 35,
+      "val": 0.6582,
+      "seg": 261
+    },
+    {
+      "epoca": 36,
+      "val": 0.664,
+      "seg": 268
+    },
+    {
+      "epoca": 37,
+      "val": 0.6626,
+      "seg": 276
+    },
+    {
+      "epoca": 38,
+      "val": 0.6584,
+      "seg": 283
+    },
+    {
+      "epoca": 39,
+      "val": 0.6602,
+      "seg": 290
+    },
+    {
+      "epoca": 40,
+      "val": 0.663,
+      "seg": 297
+    }
+  ]
+}

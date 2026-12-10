@@ -1,0 +1,16 @@
+{
+  "modelo": "bronce_dws_grande_e200.onnx",
+  "parametros": 125652,
+  "macs": 6060992,
+  "pico_activaciones_bytes": 24576,
+  "pico_en": "Conv /features/features.3/f/f.0/f.0.0/Conv",
+  "pesos_bytes": 154784,
+  "acc_int8": 0.6518,
+  "acc_float": 0.6646,
+  "niveles": [
+    "Bronce"
+  ],
+  "nivel": "Bronce",
+  "compite": true,
+  "score": 0.10373974550387371
+}

@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IAE Grupo 3 — Presentación TP Final (CIFAR-100 → ESP32-S3)</title>
+<style>
+  :root {
+    --navy: #0f2342;
+    --blue: #1967b2;
+    --green: #1e7e34;
+    --gold: #b8860b;
+    --red: #b71c1c;
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --text: #1f2428;
+    --muted: #5f6973;
+    --border: #dae0e8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: #0b1526;
+    color: var(--text);
+    overflow: hidden;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .deck {
+    width: min(96vw, calc(92vh * 16 / 9));
+    aspect-ratio: 16 / 9;
+    position: relative;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.55);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--bg);
+  }
+  .slide {
+    display: none;
+    width: 100%;
+    height: 100%;
+    flex-direction: column;
+    background: var(--bg);
+  }
+  .slide.active { display: flex; }
+  .slide.cover {
+    background: linear-gradient(135deg, #0b1b34 0%, #14325c 100%);
+    color: #fff;
+    padding: 4.5% 5.5%;
+    justify-content: space-between;
+  }
+  .tag {
+    color: #90caf9;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    font-size: clamp(11px, 1.1vw, 16px);
+    text-transform: uppercase;
+  }
+  .cover h1 {
+    font-size: clamp(24px, 2.85vw, 44px);
+    line-height: 1.15;
+    margin: 0.35em 0 0.25em;
+  }
+  .cover .sub {
+    color: #d2e0f0;
+    font-size: clamp(13px, 1.35vw, 20px);
+    max-width: 90%;
+  }
+  .cover .badge {
+    display: inline-block;
+    margin-top: 0.9em;
+    background: rgba(46, 125, 50, 0.28);
+    border: 1px solid #81c784;
+    color: #c8e6c9;
+    padding: 0.35em 0.85em;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: clamp(12px, 1.1vw, 16px);
+  }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.4%;
+    margin: 1.5% 0;
+  }
+  .kpi {
+    background: #fff;
+    color: var(--text);
+    border-radius: 10px;
+    padding: 1em 0.8em;
+    text-align: center;
+    border-top: 5px solid var(--green);
+  }
+  .kpi.blue { border-top-color: var(--blue); }
+  .kpi.gold { border-top-color: var(--gold); }
+  .kpi .num {
+    font-size: clamp(20px, 2.3vw, 35px);
+    font-weight: 800;
+    color: var(--green);
+  }
+  .kpi.blue .num { color: var(--blue); }
+  .kpi.gold .num { color: var(--gold); }
+  .kpi .lbl { font-weight: 700; font-size: clamp(11px, 1.05vw, 15px); margin-top: 0.2em; }
+  .kpi .small { color: var(--muted); font-size: clamp(10px, 0.88vw, 13px); margin-top: 0.25em; }
+
+  .hdr {
+    background: var(--navy);
+    color: #fff;
+    padding: 1.3% 3.2%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .hdr h2 { font-size: clamp(16px, 1.75vw, 26px); }
+  .hdr p { color: #c3d5eb; font-size: clamp(10px, 0.95vw, 14px); margin-top: 0.15em; }
+  .hdr .pg { color: #90caf9; font-weight: 700; font-size: clamp(12px, 1.1vw, 16px); }
+
+  .body {
+    flex: 1;
+    padding: 1.8% 3.2%;
+    display: grid;
+    gap: 1.8%;
+    overflow: hidden;
+  }
+  .cols-2 { grid-template-columns: 1fr 1fr; }
+  .cols-fig-right { grid-template-columns: 1.85fr 1fr; }
+  .cols-3 { grid-template-columns: repeat(3, 1fr); }
+  .rows-auto { grid-auto-rows: min-content; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 6px solid var(--blue);
+    border-radius: 8px;
+    padding: 0.9em 1.1em;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+  .card.green { border-left-color: var(--green); }
+  .card.red { border-left-color: var(--red); }
+  .card.gold { border-left-color: var(--gold); }
+  .card.navy { border-left-color: var(--navy); }
+  .card h3 {
+    font-size: clamp(13px, 1.2vw, 18px);
+    color: var(--blue);
+    margin-bottom: 0.45em;
+  }
+  .card.green h3 { color: var(--green); }
+  .card.red h3 { color: var(--red); }
+  .card.gold h3 { color: var(--gold); }
+  .card.navy h3 { color: var(--navy); }
+  .card ul { padding-left: 1.15em; }
+  .card li {
+    font-size: clamp(10.5px, 0.98vw, 14.5px);
+    line-height: 1.38;
+    margin-bottom: 0.35em;
+  }
+  .fig-box {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.5em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .fig-box img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+    font-size: clamp(10px, 0.92vw, 13.8px);
+  }
+  th {
+    background: var(--navy);
+    color: #fff;
+    padding: 0.55em 0.65em;
+    text-align: center;
+  }
+  th:first-child, td:first-child { text-align: left; }
+  td {
+    padding: 0.48em 0.65em;
+    border-bottom: 1px solid var(--border);
+    text-align: center;
+  }
+  tr:nth-child(even) td { background: #f8fafc; }
+  tr.win td { background: #e8f5e9; color: #1b5e20; font-weight: 700; }
+
+  .controls {
+    margin-top: 10px;
+    color: #cbd5e1;
+    font-size: 13px;
+    display: flex;
+    gap: 14px;
+    align-items: center;
+  }
+  .controls button {
+    background: #1e3a5f;
+    color: #fff;
+    border: 1px solid #3b5998;
+    padding: 5px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 13px;
+  }
+  .controls button:hover { background: #2b5282; }
+  .notes-panel {
+    display: none;
+    width: min(96vw, calc(92vh * 16 / 9));
+    background: #162235;
+    color: #e2e8f0;
+    padding: 10px 16px;
+    border-radius: 8px;
+    margin-top: 8px;
+    font-size: 13.5px;
+    line-height: 1.45;
+    border-left: 4px solid #64b5f6;
+  }
+  .notes-panel.visible { display: block; }
+
+  @media print {
+    @page { size: landscape; margin: 0; }
+    body { background: #fff; height: auto; overflow: visible; display: block; }
+    .deck { width: 100vw; box-shadow: none; border-radius: 0; }
+    .slide { display: flex !important; width: 100vw; height: 100vh; page-break-after: always; }
+    .controls, .notes-panel { display: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="deck">
+
+  <!-- SLIDE 1 -->
+  <section class="slide cover active" data-notes="Min 0:00–1:00. Presentar el desafío: llevar un clasificador de 100 clases (CIFAR-100) desde una ResNet-56 de casi 1 MB hasta un ESP32-S3 sin PSRAM. Destacar que acreditamos los 3 niveles (Bronce, Plata y Oro) y logramos un score competitivo de 0.0584 combinando NAS DWS, Knowledge Distillation y poda estructurada iterativa.">
+    <div>
+      <div class="tag">Inteligencia Artificial Embebida — CEIA / CESE (Edición a25)</div>
+      <h1>Compresión de CNNs sobre CIFAR-100 para ESP32-S3</h1>
+      <div class="sub">De ResNet-56 (949 KB, 125.8 M MACs) a redes Depthwise Separable con Knowledge Distillation y Poda Estructurada Física</div>
+      <div class="badge">Grupo 3 (IAE_GRUPO3) &nbsp;·&nbsp; Niveles acreditados: Bronce, Plata y Oro (3 / 3)</div>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="num">0.0584</div>
+        <div class="lbl">Score Competencia</div>
+        <div class="small">bronce.onnx / plata.onnx (63.31 % int8)</div>
+      </div>
+      <div class="kpi blue">
+        <div class="num">10.5×</div>
+        <div class="lbl">Menos Flash (.espdl)</div>
+        <div class="small">949.0 KB → 90.0 KB (Oro: 47.8 KB)</div>
+      </div>
+      <div class="kpi blue">
+        <div class="num">45.7×</div>
+        <div class="lbl">Menos Operaciones</div>
+        <div class="small">125.75 M → 2.75 M MACs (Oro: 0.94 M)</div>
+      </div>
+      <div class="kpi gold">
+        <div class="num">2.4×</div>
+        <div class="lbl">Menos Pico SRAM</div>
+        <div class="small">48.0 KB → 20.0 KB (Oro: 12.0 KB)</div>
+      </div>
+    </div>
+    <div style="color:#b4c6dc;font-size:clamp(11px,1vw,15px);">
+      Evaluación oficial reproducible en CPU mediante <code>evaluar.py</code> + <code>esp-ppq</code> (cuantización <code>int8</code> para ESP-DL, target <code>esp32s3</code>)
+    </div>
+  </section>
+
+  <!-- SLIDE 2 -->
+  <section class="slide" data-notes="Min 1:00–2:15. Explicar las restricciones físicas del ESP32-S3 sin PSRAM (~300 KB libres en SRAM interna compartida) y por qué el baseline ResNet-56 falla en todas las columnas aunque ya esté cuantizado en int8 (949 KB y 48 KB de pico por los 3 buffers simultáneos del bloque residual a 32x32).">
+    <div class="hdr">
+      <div>
+        <h2>1. El Problema del Enunciado y Diagnóstico del Baseline</h2>
+        <p>Restricciones reales del ESP32-S3 sin PSRAM y cuellos de botella de la ResNet-56 provista (Informe §1 y §2.1)</p>
+      </div>
+      <div class="pg">2 / 9</div>
+    </div>
+    <div class="body cols-2">
+      <div style="display:flex;flex-direction:column;gap:3%;">
+        <div class="card">
+          <h3>Restricciones físicas del ESP32-S3 sin PSRAM</h3>
+          <ul>
+            <li><b>SRAM interna limitada:</b> 512 KB totales (~300 KB libres compartidos entre activaciones, cámara, WiFi y firmware).</li>
+            <li><b>Sin PSRAM externa:</b> leer modelos grandes desde Flash SPI es lento; un <code>.espdl</code> compacto cabe entero en SRAM.</li>
+            <li><b>Pico de activaciones (int8, batch 1):</b> suma máxima de buffers vivos simultáneos; si supera el tope desborda RAM.</li>
+            <li><b>Tiempo real en ESP-DL:</b> todo en <code>int8</code> usando sólo <code>OPS_PERMITIDOS</code>.</li>
+          </ul>
+        </div>
+        <div class="card red">
+          <h3>Diagnóstico del Baseline ResNet-56 (Score = 1.0000)</h3>
+          <ul>
+            <li><b>Pesos (949.0 KB en .espdl int8):</b> 859 492 params → excede ~6× Bronce y ~15× Oro. Sólo cuantizar no alcanza.</li>
+            <li><b>MACs (125.75 M):</b> 55 convoluciones 3×3 densas + 1 Linear.</li>
+            <li><b>Pico SRAM (48.0 KB en Stage 1 @ 32×32×16):</b> la rama residual retiene <b>3 tensores vivos</b> (atajo + intermedio + salida = 3 × 16 KB).</li>
+          </ul>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:3%;">
+        <table>
+          <thead>
+            <tr><th>Nivel / Entregable</th><th>Pesos .espdl</th><th>Pico SRAM</th><th>MACs</th><th>Acc. int8</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Baseline ResNet-56</td><td>949.0 KB</td><td>48.0 KB</td><td>125.75 M</td><td>71.83 %</td></tr>
+            <tr><td>Bronce (compite)</td><td>≤ 160 KB</td><td>≤ 32 KB</td><td>≤ 30.0 M</td><td>≥ 63.0 %</td></tr>
+            <tr><td>Plata</td><td>≤ 128 KB</td><td>≤ 24 KB</td><td>≤ 8.0 M</td><td>≥ 62.0 %</td></tr>
+            <tr><td>Oro</td><td>≤ 64 KB</td><td>≤ 16 KB</td><td>≤ 2.0 M</td><td>≥ 52.0 %</td></tr>
+            <tr class="win"><td>★ bronce.onnx / plata.onnx</td><td>90.0 KB</td><td>20.0 KB</td><td>2.75 M</td><td>63.31 %</td></tr>
+            <tr class="win"><td>★ oro.onnx</td><td>47.8 KB</td><td>12.0 KB</td><td>0.94 M</td><td>53.46 %</td></tr>
+          </tbody>
+        </table>
+        <div class="card navy">
+          <h3>Reglas de juego y función objetivo de competencia</h3>
+          <ul>
+            <li><code>score = 0.5 · (pesos / 971 760) + 0.5 · (MACs / 125 753 600)</code> (menor es mejor).</li>
+            <li>Compiten los modelos que cumplen <b>toda la fila de Bronce</b> (<code>acc_int8 ≥ 63 %</code>): el margen extra de accuracy puede canjearse por compresión.</li>
+            <li>Split fijo 45k train / 5k val (<code>datos.py</code>); selección 100 % por <b>val</b>, sin datos externos.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 3 -->
+  <section class="slide" data-notes="Min 2:15–3:30. Explicar qué hace cada capa de nuestra red Red: stem 3x3 inicial, bloques Depthwise 3x3 (un filtro espacial por canal) + Pointwise 1x1 (combinación lineal de canales) sin suma residual, plegado algebraico de BatchNorm en la convolución y clasificador GlobalAvgPool + Linear. Destacar por qué DWS le ganó a Inverted Residual (+0.98% int8 y -8.8 KB de overhead de metadatos en .espdl).">
+    <div class="hdr">
+      <div>
+        <h2>2. Cómo Funciona Nuestra Red por Dentro (Arquitectura DWS)</h2>
+        <p>Anatomía interna de <code>Red</code> (<code>modelos.py</code>), factorización separable y ventaja frente a ResNet / MobileNetV2 (Informe §2.2)</p>
+      </div>
+      <div class="pg">3 / 9</div>
+    </div>
+    <div class="body" style="grid-template-rows: auto auto;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.8%;">
+        <div class="card">
+          <h3>Estructura interna de extremo a extremo</h3>
+          <ul>
+            <li><b>1. Stem (Conv 3×3 + BN + ReLU):</b> única conv densa (<code>3 → 16 ch</code>). Usa <code>stride=1</code> en Bronce/Plata (preserva detalle 32×32) y <code>stride=2</code> directo en Oro.</li>
+            <li><b>2. Pirámide de bloques DWS:</b> separa filtrado espacial <b>Depthwise 3×3</b> (<code>groups=Cin</code>) de mezcla entre canales <b>Pointwise 1×1</b>, bajando resolución <code>32→16→8→4</code>.</li>
+            <li><b>3. Folding de BatchNorm + ReLU in-place:</b> BN se fusiona en peso y bias de <code>Conv</code> al exportar (costo 0 en MCU); <code>ReLU</code> reutiliza el mismo buffer.</li>
+            <li><b>4. GlobalAveragePool (4×4 → 1×1) + Linear(C, 100):</b> 0 params en pooling y proyección directa a los 100 logits sin <code>head</code> intermedio.</li>
+          </ul>
+        </div>
+        <div class="card green">
+          <h3>¿Por qué DWS sin atajo superó a Basic y a Inverted Residual?</h3>
+          <ul>
+            <li><b>~8–9× menos pesos y MACs</b> que una Conv 3×3 densa (<code>9·Cin + Cin·Cout</code> vs <code>9·Cin·Cout</code>).</li>
+            <li><b>De 3 buffers a sólo 2 buffers vivos en SRAM:</b> al eliminar el atajo residual, el buffer de entrada se libera apenas concluye cada capa.</li>
+            <li><b>DWS superó a MobileNetV2 (<code>bronce_dws</code> vs <code>bronce_ir</code>):</b> <b>+0.98 pts int8</b> (<code>64.56 %</code> vs <code>63.58 %</code>) y <b>-8.8 KB</b> en <code>.espdl</code> (<code>132.4</code> vs <code>141.2 KB</code>).</li>
+            <li><b>Overhead del formato <code>.espdl</code>:</b> cada capa <code>Conv/Gemm</code> agrega ~1.4 KB fijos de metadatos y biases <code>int32</code> (IR usa 3 convs/bloque vs 2 en DWS).</li>
+          </ul>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Tipo de Bloque</th><th>Composición de capas</th><th>Parámetros por bloque</th><th>Tensores vivos en RAM</th><th>Resultado en el proyecto</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>Basic</code> (ResNet-56)</td><td>Conv 3×3 → Conv 3×3 + Atajo</td><td><code>18 · C²</code></td><td>3 buffers (48 KB @ 32×32)</td><td>Sólo Teacher (excede RAM y Flash)</td></tr>
+          <tr><td><code>InvRes</code> (MobileNetV2)</td><td>PW 1×1 exp → DW 3×3 → PW 1×1 + Atajo</td><td><code>2·e·C² + 9·e·C</code> (3 convs)</td><td>2–3 buffers + overhead capas</td><td>Descartado (63.58 % int8, +8.8 KB)</td></tr>
+          <tr class="win"><td>★ <code>DWS</code> (MobileNetV1)</td><td>DW 3×3 (<code>g=Cin</code>) → PW 1×1 (sin atajo)</td><td><code>9·Cin + Cin·Cout</code> (2 convs)</td><td>Sólo 2 buffers (≤ 20 KB)</td><td>Arquitectura base de los 3 niveles</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SLIDE 4 -->
+  <section class="slide" data-notes="Min 3:30–4:45. Mostrar el perfil exacto de SRAM medido capa por capa sobre los ONNX reales. Explicar la asimetría fundamental: las primeras capas (32x32 y 16x16) definen todo el pico de RAM pero pesan menos del 6% del modelo; los bloques finales 4x4 y el Linear concentran el 72% de los pesos usando menos de 6 KB de RAM.">
+    <div class="hdr">
+      <div>
+        <h2>3. Radiografía Capa por Capa y Perfil Exacto de Memoria SRAM</h2>
+        <p>Desacoplamiento entre RAM (etapas tempranas) y Flash (bloques 4×4 + Linear) sobre los grafos ONNX oficiales (Informe §2.3)</p>
+      </div>
+      <div class="pg">4 / 9</div>
+    </div>
+    <div class="body cols-fig-right">
+      <div style="display:flex;flex-direction:column;gap:2.5%;">
+        <div class="fig-box" style="flex:1;">
+          <img src="figuras/perfil_ram_capas.png" alt="Perfil exacto de RAM por capa">
+        </div>
+        <div class="card" style="padding:0.65em 1em;">
+          <h3>Cómo salimos del límite crítico de 24.0 KB en Plata</h3>
+          <ul>
+            <li>En <code>plata_dws</code> sin podar (azul), el bloque 3 operaba con 48 canales a 16×16 (<code>12 KB + 12 KB = 24.0 KB</code> exactos, margen 0). Al podar <code>48 → 36</code> canales (verde), ese nodo cayó a <code>18.0 KB</code> y el pico global quedó en <code>DW1</code>: <code>16×32×32 (16 KB) + 16×16×16 (4 KB) = 20.0 KB</code>.</li>
+          </ul>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:3%;">
+        <div class="card green">
+          <h3>bronce.onnx / plata.onnx</h3>
+          <ul>
+            <li><b>17 Convs + GAP + Gemm</b> (66 876 params).</li>
+            <li><b>Canales:</b> <code>16 → [24, 36, 36, 72, 72, 72, 144, 144] → 100</code>.</li>
+            <li><b>Capas 1–7 (32×32 y 16×16):</b> fijan el 100 % del pico SRAM (<b>20.0 KB</b>), pero son apenas <b>5.7 %</b> de los parámetros.</li>
+            <li><b>Bloques 4×4 + Linear(144,100):</b> concentran el <b>71.9 %</b> de los pesos usando ≤ 5.6 KB de RAM.</li>
+          </ul>
+        </div>
+        <div class="card gold">
+          <h3>oro.onnx (Nivel Oro)</h3>
+          <ul>
+            <li><b>9 Convs + GAP + Gemm</b> (34 516 params → <b>47.8 KB</b> <code>.espdl</code>).</li>
+            <li><b>Stem stride 2:</b> baja a 16×16 desde la capa 1 (7.0 KB vivos).</li>
+            <li><b>4 bloques DWS:</b> <code>[32, 48, 96, 128]</code> → <b>0.94 M MACs</b> y pico de <b>12.0 KB</b> en PW1 (<code>4 KB + 8 KB</code>).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 5 -->
+  <section class="slide" data-notes="Min 4:45–5:45. Explicar el entrenamiento en GPU con el dataset completo en VRAM, selección estricta por validación (nunca test) y cómo Knowledge Distillation subió +2.60 puntos int8 en Plata (habilitándolo a competir en Bronce) y +1.00 punto en Oro al moderar alpha y T por el capacity gap.">
+    <div class="hdr">
+      <div>
+        <h2>4. Metodología de Entrenamiento y Knowledge Distillation</h2>
+        <p>Optimización en GPU sobre split fijo 45k/5k y transferencia desde el Teacher ResNet-56 a costo cero en inferencia (Informe §3)</p>
+      </div>
+      <div class="pg">5 / 9</div>
+    </div>
+    <div class="body cols-2">
+      <div class="card">
+        <h3>Receta de entrenamiento base (<code>entrenar.py</code> y <code>datos.py</code>)</h3>
+        <ul>
+          <li><b>Dataset residente en VRAM (~150 MB uint8):</b> elimina cuellos de botella de CPU; <i>RandomCrop</i> (32×32, pad 4) + <i>Horizontal Flip</i> vectorizados en GPU por batch.</li>
+          <li><b>Protocolo de evaluación limpio:</b> split fijo (semilla 2026) con 45 000 train y 5 000 val. Se exporta el checkpoint de la <b>mejor época en val</b>; test jamás se toca para decidir.</li>
+          <li><b>Optimizador:</b> SGD con Nesterov (momentum 0.9, <code>wd = 5e-4</code>, batch 128, 200 épocas).</li>
+          <li><b>Planificador:</b> <code>OneCycleLR</code> coseno (<code>max_lr = 0.1</code>, warmup 5 %, <code>AMP float16</code> + <code>channels_last</code>).</li>
+        </ul>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:3%;">
+        <div class="card green">
+          <h3>Knowledge Distillation (Hinton) y <i>Capacity Gap</i></h3>
+          <ul>
+            <li><code>L = α·T²·KL(softmax(zs/T) || softmax(zt/T)) + (1−α)·CE(zs, y)</code></li>
+            <li><b>Teacher:</b> <code>baseline_resnet56.pth</code> (72.06 % float). Transfiere estructura inter-clase sin alterar ni 1 byte el grafo ONNX del estudiante.</li>
+            <li><b>Ajuste por capacidad:</b> destilación fuerte (<code>α=0.9, T=4</code>) en redes medianas (~100k params) vs suave (<code>α=0.5, T=2</code>) en Oro (34.5k params, 25× menor que el teacher).</li>
+          </ul>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Modelo</th><th>Sin KD (int8)</th><th>Con KD (int8)</th><th>Mejora</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>bronce_dws</code> (132.4 KB)</td><td>64.56 %</td><td>65.01 % (α=0.9, T=4)</td><td>+0.45 pts (68.4 % val)</td></tr>
+            <tr class="win"><td>★ <code>plata_dws</code> (114.7 KB)</td><td>62.83 %</td><td>65.43 % (α=0.9, T=4)</td><td>+2.60 pts (pasa ≥63 %)</td></tr>
+            <tr class="win"><td>★ <code>oro_dws</code> (47.8 KB)</td><td>52.46 %</td><td>53.46 % (α=0.5, T=2)</td><td>+1.00 pt (cumple Oro)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 6 -->
+  <section class="slide" data-notes="Min 5:45–7:15. Explicar podar.py: en evaluar.py poner ceros no sirve, hay que recortar físicamente 5 tensores acoplados por bloque DWS usando importancia de Taylor de 1.er orden medida en train. Mostrar en el panel A el salto de +23.6 puntos solo recalibrando BatchNorm antes de entrenar, y en el panel B cómo partir de bronce_dws_kd (192 ch) superó a plata_dws_kd (160 ch) a iguales 2.75M MACs.">
+    <div class="hdr">
+      <div>
+        <h2>5. Poda Estructurada de Canales y Fine-Tuning (<code>podar.py</code>)</h2>
+        <p>Recorte físico acoplado, sensibilidad de Taylor de 1.er orden, recalibración de BatchNorm y recuperación con KD (Informe §4)</p>
+      </div>
+      <div class="pg">6 / 9</div>
+    </div>
+    <div class="body" style="grid-template-rows: auto 1fr;">
+      <div class="card navy" style="padding:0.65em 1em;">
+        <h3>Cirugía estructural real sobre bloques DWS (las máscaras de ceros no reducen <code>.espdl</code>, MACs ni SRAM)</h3>
+        <ul>
+          <li><b>Sensibilidad de Taylor en train:</b> <code>I_j = E[ |Σ a_j · ∂L/∂a_j| ]</code> con pérdida KD, recortando en bloque 5 tensores acoplados (<code>PW out → BN → DW groups → BN_dw → PW_next/Linear in</code>) en múltiplos de 4 canales y protegiendo el <code>stem</code>.</li>
+          <li><b>Recuperación en cada ronda iterativa:</b> 1) <b>Recalibración de BatchNorm</b> sin gradientes sobre <code>train</code> (+23.6 pts instantáneos) → 2) <b>Fine-tuning corto</b> (40 épocas, <code>lr=0.02</code>, sin <code>weight_decay</code> en BN/bias, con KD).</li>
+        </ul>
+      </div>
+      <div class="fig-box">
+        <img src="figuras/recuperacion_y_ablaciones_poda.png" alt="Recuperación por etapa de poda y ablaciones">
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 7 -->
+  <section class="slide" data-notes="Min 7:15–8:15. Resumir los 6 problemas concretos encontrados y cómo cada uno guió una decisión de ingeniería: overhead de capas en .espdl, margen de RAM en Plata, capacity gap en Oro, la validación empírica de agrandar antes de podar (+1.64% int8 a 2.75M MACs) y el hallazgo del ensanchamiento de la brecha PTQ en la ronda 3.">
+    <div class="hdr">
+      <div>
+        <h2>6. Problemas Encontrados y Decisiones de Ingeniería</h2>
+        <p>Obstáculos reales durante la compresión y evidencia experimental de cada solución (Informe §5)</p>
+      </div>
+      <div class="pg">7 / 9</div>
+    </div>
+    <div class="body">
+      <table>
+        <thead>
+          <tr><th>Problema encontrado</th><th>Causa raíz / Evidencia medida</th><th>Solución aplicada</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><b>1. Overhead fijo en <code>.espdl</code></b></td><td><code>bronce_ir</code> pesó 141.2 KB vs 132.4 KB de <code>bronce_dws</code> con params similares (~1.4 KB fijos de metadatos por capa).</td><td>Adoptar bloques <code>DWS</code> (2 convs vs 3 en IR), quitar <code>head</code> 1×1 y verificar <code>.espdl</code> en frío antes de entrenar.</td></tr>
+          <tr><td><b>2. Pico SRAM al filo en Plata</b></td><td><code>plata_dws</code> medía <code>24 576 B</code> exactos (48 ch @ 16×16), sin un byte de margen frente al límite de 24 KB.</td><td>La poda redujo <code>48 → 36</code> canales en 16×16, bajando el pico global a <b>20.0 KB</b> (+4 KB de margen limpio).</td></tr>
+          <tr><td><b>3. Capacity gap en KD de Oro</b></td><td>Un estudiante de 34.5k params (25× menor al teacher) no asimila temperaturas altas de destilación.</td><td>KD moderada (<code>α = 0.5, T = 2</code>), elevando Oro a <b>53.46 % int8</b> (+1.46 pts sobre el mínimo).</td></tr>
+          <tr class="win"><td><b>★ 4. Podar red chica pierde 63 %</b></td><td><code>plata_dws</code> (160 ch) podado a 2.75 M MACs cayó a 61.67 % int8; <i>One-shot</i> colapsó a 2.9 % inicial.</td><td><b>Partir de un modelo más ancho</b> (<code>bronce_dws_kd</code>, 192 ch) + poda iterativa → <b>63.31 % int8</b> @ 2.75 M MACs.</td></tr>
+          <tr><td><b>5. Brecha PTQ en Ronda 3 (-35 %)</b></td><td><code>bronce_unif_r3</code> (score 0.0491) logra <b>63.13 % float</b> pero pierde <b>-3.36 pts</b> al cuantizar (59.77 % int8).</td><td>Menos canales sobrevivientes amplifican el rango dinámico (outliers en PTQ). Identifica paso siguiente: QAT / ReLU6.</td></tr>
+          <tr><td><b>6. Reproducibilidad CPU vs GPU</b></td><td><code>esp-ppq</code> en GPU redondea distinto a CPU y el orden de sets variaba decenas de bytes del <code>.espdl</code>.</td><td>Entrenar en GPU Colab y evaluar 100 % oficial en CPU con <code>PYTHONHASHSEED=0</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SLIDE 8 -->
+  <section class="slide" data-notes="Min 8:15–9:15. Mostrar la frontera de Pareto completa con los 18 modelos comprimidos. Señalar cómo la poda desplazó la frontera competitiva un 23.9% hacia la izquierda (de 0.0767 a 0.0584) generando 4 candidatos válidos, y explicar que hoy el 81.3% del score remanente proviene del tamaño en bytes del .espdl.">
+    <div class="hdr">
+      <div>
+        <h2>7. Explicación de Resultados y Frontera de Pareto Oficial</h2>
+        <p>Evolución de las 19 evaluaciones oficiales en CPU y descomposición del score ganador (Informe §6)</p>
+      </div>
+      <div class="pg">8 / 9</div>
+    </div>
+    <div class="body cols-fig-right">
+      <div class="fig-box">
+        <img src="figuras/pareto.png" alt="Frontera de Pareto">
+      </div>
+      <div class="card green">
+        <h3>Lectura de la Frontera de Pareto</h3>
+        <ul>
+          <li><b>NAS con DWS:</b> bajó el score inicial de <code>1.0000 → 0.0870 / 0.0767</code>.</li>
+          <li><b>Knowledge Distillation:</b> ganancia vertical pura (<code>+1.0</code> a <code>+2.6</code> pts int8 sin costo).</li>
+          <li><b>Poda iterativa + FT:</b> produjo <b>4 modelos competitivos</b> mejores que <code>0.0767</code>, llevando el óptimo a <b><code>0.0584</code> (-23.9 %)</b>.</li>
+          <li><b>¿Qué domina el score 0.0584?</b> El <b>81.3 %</b> proviene de los pesos (<code>90.0 KB</code>) y sólo el <b>18.7 %</b> de los MACs (<code>2.75 M</code>).</li>
+          <li><b>Uniforme vs Global:</b> Global logró <code>0.0648</code> en <code>r1</code>, pero Uniforme sobre modelo ancho preservó mejor balance pesos/MACs/RAM en <code>r2</code>.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 9 -->
+  <section class="slide" data-notes="Min 9:15–10:00. Cerrar destacando que en el ESP32-S3 sin PSRAM nuestros modelos caben completos (pesos + activaciones = 110 KB en Bronce/Plata y 59.8 KB en Oro) dentro de los ~300 KB libres de SRAM interna, evitando lecturas lentas desde Flash SPI, con canales alineados para instrucciones vectoriales SIMD PIE de 128 bits, y presentar QAT + ReLU6 como continuación directa.">
+    <div class="hdr">
+      <div>
+        <h2>8. Despliegue en ESP32-S3, Conclusiones y Trabajo Futuro</h2>
+        <p>Comportamiento en hardware real, reproducibilidad de punta a punta y próximos pasos hacia score &lt; 0.050 (Informe §7)</p>
+      </div>
+      <div class="pg">9 / 9</div>
+    </div>
+    <div class="body" style="grid-template-rows: 1.15fr 1fr;">
+      <div class="fig-box">
+        <img src="figuras/resumen_compresion_niveles.png" alt="Resumen de compresión por nivel">
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1.8%;">
+        <div class="card green">
+          <h3>Impacto real en el ESP32-S3</h3>
+          <ul>
+            <li><b>Cabe 100 % en SRAM interna:</b> Pesos + RAM = <code>90 + 20 = 110 KB</code> (<code>59.8 KB</code> en Oro), dentro de los ~300 KB libres (evita latencia de Flash SPI).</li>
+            <li><b>Alineación SIMD PIE (128 bits):</b> canales múltiplos de 4/8/16 aptos para kernels vectoriales <code>16×int8</code> de ESP-DL.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Conclusiones principales</h3>
+          <ul>
+            <li><b>Bronce, Plata y Oro</b> cumplidos con margen holgado en todas las métricas.</li>
+            <li><b>Sinergia demostrada:</b> NAS fija topología/RAM, KD sube el techo gratis y <b>podar un modelo inicial más ancho</b> supera al diseño chico directo.</li>
+          </ul>
+        </div>
+        <div class="card gold">
+          <h3>Trabajo futuro y Reproducibilidad</h3>
+          <ul>
+            <li><b>QAT + ReLU6/Clip (in-place):</b> recuperar los 3.4 pts de caída PTQ en <code>r3</code> (<code>score 0.0491</code>, que ya alcanza <code>63.13 %</code> en float).</li>
+            <li>Pipeline 100 % reproducible: <code>uv sync</code> → <code>entrenar.py</code> → <code>podar.py</code> → <code>evaluar.py</code>.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<div class="controls">
+  <button onclick="go(-1)">◀ Anterior</button>
+  <span id="counter">Slide 1 / 9</span>
+  <button onclick="go(1)">Siguiente ▶</button>
+  <button onclick="toggleNotes()">Notas orador (N)</button>
+  <button onclick="window.print()">Exportar PDF (Ctrl+P)</button>
+</div>
+<div id="notes" class="notes-panel"></div>
+
+<script>
+  const slides = [...document.querySelectorAll('.slide')];
+  const counter = document.getElementById('counter');
+  const notesBox = document.getElementById('notes');
+  let idx = 0;
+
+  function render() {
+    slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+    counter.textContent = `Slide ${idx + 1} / ${slides.length}`;
+    notesBox.textContent = slides[idx].dataset.notes || '';
+  }
+  function go(step) {
+    idx = Math.max(0, Math.min(slides.length - 1, idx + step));
+    render();
+  }
+  function toggleNotes() {
+    notesBox.classList.toggle('visible');
+  }
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); go(1); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(-1); }
+    if (e.key.toLowerCase() === 'n') toggleNotes();
+  });
+  render();
+</script>
+</body>
+</html>

@@ -1,6 +1,7 @@
 datasets/
 *.espdl
 *.info
+*.out
 ENUNCIADO.html
 __pycache__/
 baseline_resnet56.json

@@ -1,20 +1,19 @@
-ID,cfg,épocas,KD,params,val_float,ép_mejor,test_float,test_int8,pesos_KB,MACs_M,pico_KB,nivel,score
-bronce_dws_e200,bronce_dws,200,no,110916,66.6,191,65.81,64.56,132.4,4.34,24.0,Bronce,0.087
-bronce_dws_grande_e200,bronce_dws_grande,200,no,127332,67.92,195,66.46,65.18,151.2,6.06,24.0,Bronce,0.1037
-bronce_dws_kd_a09_t4_e200,bronce_dws,200,a=0.9 T=4.0,110916,68.42,189,67.16,65.01,132.4,4.34,24.0,Bronce,0.087
-bronce_ir_e200,bronce_ir,200,no,115532,65.46,196,64.95,63.58,141.2,4.36,24.0,Bronce,0.0917
-bronce_poda_unif_p35_r1,bronce_dws_kd_a09_t4_e200_p13,40,a=0.9 T=4.0,87716,66.84,36,66.7,64.78,109.7,3.42,20.0,Plata,0.0714
-bronce_poda_unif_p35_r2,bronce_dws_kd_a09_t4_e200_p25,40,a=0.9 T=4.0,67964,65.26,39,65.19,63.31,90.0,2.75,20.0,Plata,0.0584
-bronce_poda_unif_p35_r3,bronce_dws_kd_a09_t4_e200_p35,40,a=0.9 T=4.0,54124,63.62,39,63.13,59.77,76.1,2.27,20.0,,0.0491
-oro_dws_e200,oro_dws,200,no,35028,53.12,196,53.46,52.46,47.8,0.94,12.0,Oro,0.0289
-oro_dws_kd_a05_t2_e200,oro_dws,200,a=0.5 T=2.0,35028,54.6,198,54.52,53.46,47.8,0.94,12.0,Oro,0.0289
-plata_dws_e200,plata_dws,200,no,92900,65.84,193,64.65,62.83,114.7,4.1,24.0,Plata,0.0767
-plata_dws_kd_a09_t4_e200,plata_dws,200,a=0.9 T=4.0,92900,67.78,198,67.24,65.43,114.7,4.1,24.0,Plata,0.0767
-plata_poda_glob_p30_r1,plata_dws_kd_a09_t4_e200_p11,40,a=0.9 T=4.0,74212,66.4,36,66.03,64.62,96.3,3.53,22.0,Plata,0.0648
-plata_poda_glob_p30_r2,plata_dws_kd_a09_t4_e200_p21,40,a=0.9 T=4.0,58388,64.12,38,63.83,60.75,80.6,3.06,22.0,,0.0546
-plata_poda_glob_p30_r3,plata_dws_kd_a09_t4_e200_p30,40,a=0.9 T=4.0,47920,62.1,40,62.01,59.63,70.1,2.6,21.0,,0.0473
-plata_poda_oneshot_p30,plata_dws_kd_a09_t4_e200_p30,60,a=0.9 T=4.0,51176,62.88,56,62.42,60.07,73.3,2.35,20.0,,0.048
-plata_poda_unif_p30_r1,plata_dws_kd_a09_t4_e200_p11,40,a=0.9 T=4.0,76340,66.84,39,66.3,64.93,98.4,3.41,22.0,Plata,0.0654
-plata_poda_unif_p30_r2,plata_dws_kd_a09_t4_e200_p21,40,a=0.9 T=4.0,62616,64.66,38,63.8,61.67,84.8,2.75,20.0,,0.0556
-plata_poda_unif_p30_r3,plata_dws_kd_a09_t4_e200_p30,40,a=0.9 T=4.0,51176,63.3,40,62.98,58.63,73.3,2.35,20.0,,0.048
-prueba_1ep,bronce_dws,1,no,110916,13.1,1,,,,,,,
+ID,cfg,épocas,KD,params,val_float,ép_mejor,test_float,test_int8,pesos_KB,MACs_M,pico_KB,niveles,compite,score
+bronce_dws_e200,bronce_dws,200,no,109476,66.6,191,65.81,64.56,132.4,4.34,24.0,Bronce,sí,0.0870
+bronce_dws_grande_e200,bronce_dws_grande,200,no,125652,67.92,195,66.46,65.18,151.2,6.06,24.0,Bronce,sí,0.1037
+bronce_dws_kd_a09_t4_e200,bronce_dws,200,a=0.9 T=4.0,109476,68.42,189,67.16,65.01,132.4,4.34,24.0,Bronce,sí,0.0870
+bronce_ir_e200,bronce_ir,200,no,113684,65.46,196,64.95,63.58,141.2,4.36,24.0,Bronce,sí,0.0917
+bronce_poda_unif_p35_r1,bronce_dws_kd_a09_t4_e200_p13,40,a=0.9 T=4.0,86460,66.84,36,66.7,64.78,109.7,3.42,20.0,"Bronce, Plata",sí,0.0714
+bronce_poda_unif_p35_r2,bronce_dws_kd_a09_t4_e200_p25,40,a=0.9 T=4.0,66876,65.26,39,65.19,63.31,90.0,2.75,20.0,"Bronce, Plata",sí,0.0584
+bronce_poda_unif_p35_r3,bronce_dws_kd_a09_t4_e200_p35,40,a=0.9 T=4.0,53168,63.62,39,63.13,59.77,76.1,2.27,20.0,,no,0.0491
+oro_dws_e200,oro_dws,200,no,34516,53.12,196,53.46,52.46,47.8,0.94,12.0,Oro,no,0.0289
+oro_dws_kd_a05_t2_e200,oro_dws,200,a=0.5 T=2.0,34516,54.6,198,54.52,53.46,47.8,0.94,12.0,Oro,no,0.0289
+plata_dws_e200,plata_dws,200,no,91556,65.84,193,64.65,62.83,114.7,4.1,24.0,Plata,no,0.0767
+plata_dws_kd_a09_t4_e200,plata_dws,200,a=0.9 T=4.0,91556,67.78,198,67.24,65.43,114.7,4.1,24.0,"Bronce, Plata",sí,0.0767
+plata_poda_glob_p30_r1,plata_dws_kd_a09_t4_e200_p11,40,a=0.9 T=4.0,73028,66.4,36,66.03,64.62,96.3,3.53,22.0,"Bronce, Plata",sí,0.0648
+plata_poda_glob_p30_r2,plata_dws_kd_a09_t4_e200_p21,40,a=0.9 T=4.0,57352,64.12,38,63.83,60.75,80.6,3.06,22.0,,no,0.0546
+plata_poda_glob_p30_r3,plata_dws_kd_a09_t4_e200_p30,40,a=0.9 T=4.0,47008,62.1,40,62.01,59.63,70.1,2.6,21.0,,no,0.0473
+plata_poda_oneshot_p30,plata_dws_kd_a09_t4_e200_p30,60,a=0.9 T=4.0,50224,62.88,56,62.42,60.07,73.3,2.35,20.0,,no,0.0480
+plata_poda_unif_p30_r1,plata_dws_kd_a09_t4_e200_p11,40,a=0.9 T=4.0,75140,66.84,39,66.3,64.93,98.4,3.41,22.0,"Bronce, Plata",sí,0.0654
+plata_poda_unif_p30_r2,plata_dws_kd_a09_t4_e200_p21,40,a=0.9 T=4.0,61552,64.66,38,63.8,61.67,84.8,2.75,20.0,,no,0.0556
+plata_poda_unif_p30_r3,plata_dws_kd_a09_t4_e200_p30,40,a=0.9 T=4.0,50224,63.3,40,62.98,58.63,73.3,2.35,20.0,,no,0.0480

@@ -1,0 +1,14 @@
+{
+  "modelo": "plata_poda_glob_p30_r3.onnx",
+  "parametros": 47008,
+  "macs": 2599008,
+  "pico_activaciones_bytes": 21504,
+  "pico_en": "Conv /features/features.3/f/f.1/f.1.0/Conv",
+  "pesos_bytes": 71808,
+  "acc_int8": 0.5963,
+  "acc_float": 0.6201,
+  "niveles": [],
+  "nivel": null,
+  "compite": false,
+  "score": 0.04728112641491417
+}

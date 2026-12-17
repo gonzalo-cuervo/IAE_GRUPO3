@@ -1,6 +1,7 @@
 datasets/
 *.espdl
 *.info
+*.out
 ENUNCIADO.html
 __pycache__/
 baseline_resnet56.json
@@ -10,3 +11,4 @@ salidas/*.json
 !salidas/*.log.json
 salidas/prueba*
 .DS_Store
+graphify-out

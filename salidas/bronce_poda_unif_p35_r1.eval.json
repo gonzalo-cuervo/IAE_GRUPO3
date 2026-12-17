@@ -1,0 +1,17 @@
+{
+  "modelo": "bronce_poda_unif_p35_r1.onnx",
+  "parametros": 86460,
+  "macs": 3415392,
+  "pico_activaciones_bytes": 20480,
+  "pico_en": "Conv /features/features.1/f/f.0/f.0.0/Conv",
+  "pesos_bytes": 112352,
+  "acc_int8": 0.6478,
+  "acc_float": 0.667,
+  "niveles": [
+    "Bronce",
+    "Plata"
+  ],
+  "nivel": "Plata",
+  "compite": true,
+  "score": 0.07138821110229318
+}

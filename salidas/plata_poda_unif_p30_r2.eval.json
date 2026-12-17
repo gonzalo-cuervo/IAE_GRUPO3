@@ -1,0 +1,14 @@
+{
+  "modelo": "plata_poda_unif_p30_r2.onnx",
+  "parametros": 61552,
+  "macs": 2751424,
+  "pico_activaciones_bytes": 20480,
+  "pico_en": "Conv /features/features.1/f/f.0/f.0.0/Conv",
+  "pesos_bytes": 86800,
+  "acc_int8": 0.6167,
+  "acc_float": 0.638,
+  "niveles": [],
+  "nivel": null,
+  "compite": false,
+  "score": 0.05560097570684438
+}
